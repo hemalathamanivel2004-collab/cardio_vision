@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}Patients{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Patients</h1><p>Register patients and open their analysis history.</p></div>
+  <button class="btn btn-teal" id="addBtn">Add patient</button></div>
+<div class="panel">
+  <div class="row g-2 mb-3"><div class="col-md-6"><label class="visually-hidden" for="q">Search</label>
+    <input id="q" class="form-control" type="search" placeholder="Search by patient ID or name"></div></div>
+  <div class="table-wrap"><table class="table table-hover"><thead><tr><th>Patient ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Analyses</th><th>Registered</th><th></th></tr></thead>
+  <tbody id="rows"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody></table></div>
+</div>
+
+<div class="modal fade" id="pModal" tabindex="-1" aria-labelledby="pTitle" aria-hidden="true"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><h2 class="modal-title fs-5" id="pTitle">Add patient</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body">
+    <div id="pErr" class="alert alert-danger d-none"></div>
+    <input type="hidden" id="editId">
+    <div class="mb-3"><label class="form-label" for="pName">Full name</label><input id="pName" class="form-control" maxlength="120"></div>
+    <div class="row g-3"><div class="col-6"><label class="form-label" for="pAge">Age</label><input id="pAge" type="number" min="0" max="120" class="form-control"></div>
+      <div class="col-6"><label class="form-label" for="pGender">Gender</label><select id="pGender" class="form-select"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div></div>
+    <div class="mt-3" id="pidWrap"><label class="form-label" for="pPid">Patient ID <span class="text-muted fw-normal">(optional, auto-generated if empty)</span></label><input id="pPid" class="form-control" maxlength="32"></div>
+    <p class="small text-muted mt-3 mb-0">Use project/test identifiers. Do not enter real identifying health information.</p>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" id="saveBtn">Save patient</button></div>
+</div></div></div>
+
+<div class="modal fade" id="dModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><h2 class="modal-title fs-5">Delete patient?</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body"><p id="dText"></p><p class="mb-0 text-danger small">This also deletes all of the patient's analyses and result files. It cannot be undone.</p></div>
+  <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-danger" id="confirmDel">Delete patient</button></div>
+</div></div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/patients.js') }}"></script>{% endblock %}

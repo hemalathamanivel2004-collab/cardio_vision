@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}About model{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>About the model</h1><p>2D U-Net for coronary-region segmentation in CT slices.</p></div></div>
+<div class="disc-box mb-3"><strong>Experimental and not clinically validated.</strong> Do not use the output for diagnosis or treatment.</div>
+<div class="row g-3">
+<div class="col-lg-6"><div class="panel h-100"><h2 class="panel-title">Architecture</h2>
+<p>A 2D U-Net: a contracting encoder, a bottleneck and an expanding decoder with skip connections, producing a one-channel probability map per slice.</p>
+<div class="arch-flow"><span class="node">Slice 256&times;256</span><span class="arrow">&rarr;</span><span class="node">Encoder</span><span class="arrow">&rarr;</span><span class="node">Bottleneck</span><span class="arrow">&rarr;</span><span class="node">Decoder + skips</span><span class="arrow">&rarr;</span><span class="node">Sigmoid</span><span class="arrow">&rarr;</span><span class="node">Threshold</span></div></div></div>
+<div class="col-lg-6"><div class="panel h-100"><h2 class="panel-title">Input and inference</h2><dl class="kv">
+<dt>Input size</dt><dd>256 &times; 256 per axial slice</dd><dt>Base channels</dt><dd>16</dd><dt>Weights</dt><dd>models/best_model.pth</dd><dt>Threshold</dt><dd>Configurable, default 0.5</dd>
+<dt>Output</dt><dd>Mask resampled back to the original slice size, saved as NIfTI with the CT's spacing, origin and direction</dd></dl></div></div>
+<div class="col-lg-6"><div class="panel h-100"><h2 class="panel-title">Preprocessing approach</h2>
+<p>Each volume is normalised and each slice resized to the model input size, using the settings in <code>preprocessing_config.json</code> so inference matches training.</p>
+{% if pre_cfg %}<pre class="small bg-light p-2 rounded mb-0">{{ pre_cfg | tojson(indent=2) }}</pre>{% else %}<p class="text-muted mb-0">preprocessing_config.json was not found.</p>{% endif %}</div></div>
+<div class="col-lg-6"><div class="panel h-100"><h2 class="panel-title">Model configuration</h2>
+{% if model_cfg %}<pre class="small bg-light p-2 rounded mb-0">{{ model_cfg | tojson(indent=2) }}</pre>{% else %}<p class="text-muted mb-0">model_config.json was not found.</p>{% endif %}</div></div>
+<div class="col-lg-6"><div class="panel h-100"><h2 class="panel-title">Training overview</h2>
+<p class="mb-0">The U-Net was trained on cardiovascular CT slices with segmentation masks as a supervised task. Training details (data source, loss, epochs) belong to the project report; this application only runs inference with the saved weights.</p></div></div>
+<div class="col-lg-6"><div class="panel h-100"><h2 class="panel-title">Performance metrics</h2>
+{% if metrics %}<dl class="kv">{% for k, v in metrics.items() %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl><p class="small text-muted mt-2 mb-0">Read from models/evaluation_metrics.json (your recorded evaluation).</p>
+{% else %}<p class="text-muted mb-0">No evaluation data is available, so no metrics are shown. Add models/evaluation_metrics.json with your real results to display them here.</p>{% endif %}</div></div>
+</div>
+{% endblock %}

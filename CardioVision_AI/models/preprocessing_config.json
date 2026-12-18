@@ -1,0 +1,5 @@
+{
+  "_comment": "TEMPLATE - replace with the preprocessing_config.json from your training notebook. Supported keys: image_size, clip_min/clip_max (or hu_min/hu_max, window_min/window_max, clip_range [lo,hi]), normalization (minmax | zscore | none), mean, std.",
+  "image_size": 256,
+  "normalization": "minmax"
+}

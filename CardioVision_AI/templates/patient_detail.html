@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Patient {{ patient_id }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 id="pName">Patient</h1><p id="pSub">{{ patient_id }}</p></div>
+  <div class="d-flex gap-2"><a class="btn btn-outline-secondary" href="/patients">All patients</a>
+  <a class="btn btn-teal" href="/analysis?patient={{ patient_id|urlencode }}">New analysis</a></div></div>
+<div class="row g-3">
+  <div class="col-lg-4"><div class="panel"><h2 class="panel-title">Details</h2>
+    <dl class="kv" id="details"><dt>Loading</dt><dd>...</dd></dl></div></div>
+  <div class="col-lg-8"><div class="panel"><h2 class="panel-title">Analysis history</h2>
+    <div class="table-wrap"><table class="table table-hover"><thead><tr><th>ID</th><th>Date</th><th>Threshold</th><th>Status</th><th></th></tr></thead>
+    <tbody id="rows"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table></div></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script>
+(async () => {
+  const pid = {{ patient_id|tojson }};
+  try {
+    const d = await api("/patients/" + encodeURIComponent(pid)), p = d.patient;
+    $("#pName").textContent = p.name;
+    $("#details").innerHTML = `<dt>Patient ID</dt><dd>${esc(p.patient_id)}</dd><dt>Age</dt><dd>${p.age}</dd><dt>Gender</dt><dd>${esc(p.gender)}</dd><dt>Registered</dt><dd>${fmtDate(p.created_at)}</dd><dt>Analyses</dt><dd>${p.analysis_count}</dd>`;
+    $("#rows").innerHTML = d.analyses.length ? d.analyses.map(a => `<tr><td>#${a.analysis_id}</td><td>${fmtDate(a.analysis_date)}</td><td>${a.threshold}</td><td>${statusBadge(a.status)}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="/reports/${a.analysis_id}">Open</a></td></tr>`).join("")
+      : emptyRow(5, "No analyses for this patient yet.");
+  } catch (e) { $("#details").innerHTML = `<dt>Error</dt><dd>${esc(e.message)}</dd>`; $("#rows").innerHTML = emptyRow(5, "-"); }
+})();
+</script>{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}Analysis history{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Analysis history</h1><p>All previous analyses, newest first.</p></div></div>
+<div class="panel">
+  <form class="row g-2 mb-3" id="f">
+    <div class="col-md-3"><label class="form-label" for="pid">Patient ID</label><input id="pid" class="form-control" placeholder="e.g. CV-2612"></div>
+    <div class="col-md-3"><label class="form-label" for="from">From</label><input id="from" type="date" class="form-control"></div>
+    <div class="col-md-3"><label class="form-label" for="to">To</label><input id="to" type="date" class="form-control"></div>
+    <div class="col-md-3"><label class="form-label" for="st">Status</label><select id="st" class="form-select"><option value="">All</option><option>completed</option><option>failed</option><option>processing</option></select></div>
+    <div class="col-12"><button class="btn btn-primary" type="submit">Apply filters</button> <button class="btn btn-outline-secondary" type="reset" id="reset">Reset</button></div>
+  </form>
+  <div class="table-wrap"><table class="table table-hover"><thead><tr><th>Analysis ID</th><th>Patient ID</th><th>Date</th><th>Threshold</th><th>Status</th><th></th></tr></thead>
+  <tbody id="rows"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody></table></div>
+</div>
+<div class="modal fade" id="dModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><h2 class="modal-title fs-5">Delete analysis?</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body">The record and its result files will be removed permanently.</div>
+  <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-danger" id="confirmDel">Delete analysis</button></div>
+</div></div></div>
+{% endblock %}
+{% block scripts %}<script>
+let delId = null; const dModal = new bootstrap.Modal("#dModal");
+async function load() {
+  const p = new URLSearchParams();
+  [["patient_id", "#pid"], ["date_from", "#from"], ["date_to", "#to"], ["status", "#st"]].forEach(([k, s]) => { const v = $(s).value.trim(); if (v) p.set(k, v); });
+  try {
+    const d = await api("/analysis-history?" + p);
+    $("#rows").innerHTML = d.analyses.length ? d.analyses.map(a => `<tr><td>#${a.analysis_id}</td>
+      <td><a href="/patients/${encodeURIComponent(a.patient_id)}">${esc(a.patient_id)}</a></td><td>${fmtDate(a.analysis_date)}</td><td>${a.threshold}</td>
+      <td>${statusBadge(a.status)}${a.error_message ? `<div class="small text-muted">${esc(a.error_message.slice(0, 90))}</div>` : ""}</td>
+      <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="/reports/${a.analysis_id}">Open</a>
+      <button class="btn btn-sm btn-outline-danger" data-del="${a.analysis_id}">Delete</button></td></tr>`).join("")
+      : emptyRow(6, "No analyses match these filters.");
+  } catch (e) { $("#rows").innerHTML = emptyRow(6, e.message); }
+}
+$("#f").onsubmit = (e) => { e.preventDefault(); load(); };
+$("#reset").onclick = () => setTimeout(load, 0);
+$("#rows").addEventListener("click", (e) => { const b = e.target.closest("[data-del]"); if (b) { delId = b.dataset.del; dModal.show(); } });
+$("#confirmDel").onclick = async () => { try { await api("/analysis-history/" + delId, { method: "DELETE" }); dModal.hide(); toast("Analysis deleted.", "success"); load(); } catch (e) { toast(e.message, "error"); } };
+load();
+</script>{% endblock %}

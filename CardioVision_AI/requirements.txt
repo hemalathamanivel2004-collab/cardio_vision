@@ -1,0 +1,12 @@
+# CPU-only PyTorch wheels (small, ideal for Render). On macOS this index is ignored for torch and PyPI is used.
+--extra-index-url https://download.pytorch.org/whl/cpu
+Flask==3.0.3
+Flask-SQLAlchemy==3.1.1
+SQLAlchemy==2.0.36
+psycopg2-binary==2.9.10
+python-dotenv==1.0.1
+gunicorn==22.0.0
+numpy>=1.26,<2.2
+SimpleITK==2.4.0
+Pillow>=10.3.0
+torch>=2.2

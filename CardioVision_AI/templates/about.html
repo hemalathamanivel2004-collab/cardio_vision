@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}About project{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>About CardioVision AI</h1><p>AI-based cardiovascular CT image segmentation and decision-support prototype.</p></div></div>
+<div class="disc-box mb-3"><strong>Experimental academic project.</strong> It is not clinically validated, is not a diagnostic medical device, and does not detect or diagnose coronary artery disease.</div>
+<div class="row g-3">
+<div class="col-lg-6"><div class="panel h-100"><h2 class="panel-title">Introduction</h2><p>CardioVision AI is a web platform for managing patient records, uploading cardiovascular CT scans, running a trained 2D U-Net to segment coronary-region structures, and keeping an analysis history.</p></div></div>
+<div class="col-lg-6"><div class="panel h-100"><h2 class="panel-title">Problem statement</h2><p>Manual delineation of cardiac CT structures is slow and varies between observers. Research workflows need a simple, reproducible way to run a segmentation model on DICOM series and keep results organised.</p></div></div>
+<div class="col-lg-6"><div class="panel h-100"><h2 class="panel-title">Objectives</h2><ul class="mb-0">
+<li>Provide patient and analysis record management backed by PostgreSQL.</li><li>Read DICOM series (folders and ZIP archives) with SimpleITK.</li>
+<li>Run the trained U-Net and save masks as NIfTI with the source geometry.</li><li>Present results and reports that separate model output from calculated values.</li></ul></div></div>
+<div class="col-lg-6"><div class="panel h-100"><h2 class="panel-title">Proposed system</h2><p>A Flask application with a REST API, a PyTorch inference service and a responsive web interface. Each analysis is stored with its status, threshold, output file and any error message.</p>
+<div class="arch-flow"><span class="node">Browser</span><span class="arrow">&rarr;</span><span class="node">Flask API</span><span class="arrow">&rarr;</span><span class="node">SimpleITK reader</span><span class="arrow">&rarr;</span><span class="node">U-Net (PyTorch)</span><span class="arrow">&rarr;</span><span class="node">NIfTI + PostgreSQL</span></div></div></div>
+<div class="col-12"><div class="panel"><h2 class="panel-title">Existing system compared with this system</h2><div class="table-wrap"><table class="table"><thead><tr><th>Aspect</th><th>Typical manual / desktop workflow</th><th>CardioVision AI</th></tr></thead><tbody>
+<tr><td>Segmentation</td><td>Manual or semi-manual tracing</td><td>Automatic with a trained U-Net</td></tr>
+<tr><td>Access</td><td>Installed workstation software</td><td>Browser-based</td></tr>
+<tr><td>Record keeping</td><td>Scattered files</td><td>Patient and analysis database</td></tr>
+<tr><td>Reproducibility</td><td>Depends on the operator</td><td>Fixed model, logged threshold</td></tr>
+<tr><td>Clinical status</td><td>Regulated products exist</td><td>Research prototype only</td></tr></tbody></table></div></div></div>
+<div class="col-lg-6"><div class="panel h-100"><h2 class="panel-title">Technology stack</h2><dl class="kv">
+<dt>Frontend</dt><dd>HTML5, CSS3, JavaScript, Bootstrap 5</dd><dt>Backend</dt><dd>Python, Flask, Flask-SQLAlchemy</dd><dt>Database</dt><dd>PostgreSQL (local or Neon), psycopg2</dd>
+<dt>AI</dt><dd>PyTorch 2D U-Net</dd><dt>Imaging</dt><dd>SimpleITK, NumPy, NIfTI</dd><dt>Deployment</dt><dd>Gunicorn, Render</dd></dl></div></div>
+<div class="col-lg-6"><div class="panel h-100"><h2 class="panel-title">Project architecture</h2>
+<ul class="mb-0"><li><strong>routes</strong>: pages and REST API</li><li><strong>services</strong>: analysis pipeline, image I/O</li><li><strong>ai</strong>: U-Net and inference</li><li><strong>utils</strong>: upload safety, validation</li><li><strong>database.py</strong>: patients and analysis_history tables</li></ul></div></div>
+</div>
+{% endblock %}

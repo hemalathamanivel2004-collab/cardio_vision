@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% block title %}Results & reports{% endblock %}
+{% block content %}
+{% if analysis_id %}
+<div class="page-head"><div><h1>Analysis #{{ analysis_id }}</h1><p>Segmentation result and report.</p></div>
+  <div class="d-flex gap-2 flex-wrap"><a class="btn btn-outline-secondary" href="/history">History</a>
+    <a class="btn btn-outline-primary d-none" id="dlNifti">Download NIfTI</a>
+    <a class="btn btn-primary" id="dlReport" href="/api/reports/{{ analysis_id }}?download=1">Download report</a></div></div>
+<div id="detail"><div class="panel empty">Loading...</div></div>
+{% else %}
+<div class="page-head"><div><h1>Results and reports</h1><p>Choose a completed analysis to view its result and report.</p></div></div>
+<div class="panel"><div class="table-wrap"><table class="table table-hover"><thead><tr><th>ID</th><th>Patient</th><th>Date</th><th>Status</th><th></th></tr></thead>
+<tbody id="rows"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table></div></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script>
+const AID = {{ analysis_id|tojson }};
+const row = (k, v) => `<dt>${k}</dt><dd>${v ?? "-"}</dd>`;
+(async () => {
+  if (!AID) {
+    try {
+      const d = await api("/analysis-history");
+      $("#rows").innerHTML = d.analyses.length ? d.analyses.map(a => `<tr><td>#${a.analysis_id}</td><td>${esc(a.patient_id)}</td><td>${fmtDate(a.analysis_date)}</td><td>${statusBadge(a.status)}</td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="/reports/${a.analysis_id}">Open</a></td></tr>`).join("")
+        : emptyRow(5, "No analyses yet.");
+    } catch (e) { $("#rows").innerHTML = emptyRow(5, e.message); }
+    return;
+  }
+  try {
+    const full = (await api("/analysis-history/" + AID)).analysis, r = (await api("/reports/" + AID)).report, a = r.analysis, m = r.model_output, c = r.calculated_from_mask, i = r.input_image_description || {};
+    if (a.status === "completed") { const b = $("#dlNifti"); b.href = `/api/analysis-history/${AID}/download`; b.classList.remove("d-none"); }
+    else $("#dlReport").classList.add("d-none");
+    const failed = a.status !== "completed";
+    $("#detail").innerHTML = `
+    <div class="row g-3">
+      <div class="col-lg-7"><div class="panel mb-3"><h2 class="panel-title">Analysis</h2><dl class="kv">
+        ${row("Patient ID", `<a href="/patients/${encodeURIComponent(r.patient.patient_id)}">${esc(r.patient.patient_id)}</a>`)}
+        ${row("Patient", esc(r.patient.name))}${row("Analysis ID", "#" + a.analysis_id)}${row("Date", fmtDate(a.analysis_date))}
+        ${row("Status", statusBadge(a.status))}${failed ? row("Error", esc(a.error_message)) : ""}</dl></div>
+      ${failed ? "" : `<div class="panel mb-3"><h2 class="panel-title">Model output <span class="tag tag-model">model output</span></h2><dl class="kv">
+        ${row("Model", esc(m.model_name))}${row("Threshold", m.threshold)}${row("Output format", esc(m.format))}${row("File", esc(m.segmentation_file))}</dl></div>
+      <div class="panel mb-3"><h2 class="panel-title">Calculated from the mask <span class="tag tag-calc">calculated</span></h2><dl class="kv">
+        ${row("Segmented voxels", c.segmented_voxels?.toLocaleString())}${row("Segmented volume", c.segmented_volume_mm3 != null ? c.segmented_volume_mm3.toLocaleString() + " mm³" : "-")}
+        ${row("Slices with segmentation", c.slices_with_segmentation)}${row("Processing time", c.processing_seconds != null ? c.processing_seconds + " s" : "-")}</dl>
+        <p class="small text-muted mt-2 mb-0">Voxel count and volume are arithmetic on the model mask and image spacing. They are not clinical measurements.</p></div>`}
+      <div class="panel"><h2 class="panel-title">Input image <span class="tag tag-desc">descriptive</span></h2><dl class="kv">
+        ${row("Dimensions (x, y, z)", esc((i.dimensions_xyz || []).join(" x ")))}${row("Slices", i.number_of_slices)}${row("Spacing (mm)", esc((i.spacing_mm_xyz || []).join(" x ")))}
+        ${row("Intensity range", i.intensity_min != null ? `${i.intensity_min} to ${i.intensity_max}` : "-")}</dl></div></div>
+      <div class="col-lg-5"><div class="panel mb-3"><h2 class="panel-title">Preview</h2>
+        ${failed ? '<p class="text-muted">No segmentation preview: the analysis did not complete.</p>' :
+          `<img class="preview-img" alt="CT slice with predicted segmentation overlay in red" src="/api/analysis-history/${AID}/preview">
+           <p class="small text-muted mt-2 mb-0">Slice ${full.result_stats?.preview_slice_index ?? "-"} (largest predicted area). Red = model-predicted mask. Visual aid only.</p>`}</div>
+        <div class="disc-box small">${esc(r.disclaimer)}</div></div>
+    </div>`;
+  } catch (e) { $("#detail").innerHTML = `<div class="panel empty">${esc(e.message)}</div>`; }
+})();
+</script>{% endblock %}

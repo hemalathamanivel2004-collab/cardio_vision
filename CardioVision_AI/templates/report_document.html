@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CardioVision AI report - Analysis {{ r.analysis.analysis_id }}</title>
+<style>body{font-family:Arial,sans-serif;max-width:820px;margin:2rem auto;color:#1c2733;line-height:1.5;padding:0 1rem}
+h1{color:#144a96;font-size:1.5rem;border-bottom:3px solid #0f9b8e;padding-bottom:.4rem}h2{font-size:1.05rem;margin-top:1.6rem;color:#0b6f65}
+table{border-collapse:collapse;width:100%}td{border:1px solid #dfe5ec;padding:.4rem .6rem;vertical-align:top}td:first-child{width:36%;background:#f4f6f9;font-weight:600}
+.note{font-size:.85rem;color:#64748b}.disc{border-left:4px solid #e0a100;background:#fff4dc;padding:.7rem 1rem;margin-top:1.5rem}</style></head><body>
+<h1>{{ r.report_title }}</h1><p class="note">Generated {{ r.generated_at }}</p>
+<div class="disc"><strong>Disclaimer:</strong> {{ r.disclaimer }}</div>
+<h2>Patient and analysis</h2><table>
+<tr><td>Patient ID</td><td>{{ r.patient.patient_id }}</td></tr><tr><td>Patient name</td><td>{{ r.patient.name }}</td></tr>
+<tr><td>Age / gender</td><td>{{ r.patient.age }} / {{ r.patient.gender }}</td></tr>
+<tr><td>Analysis ID</td><td>{{ r.analysis.analysis_id }}</td></tr><tr><td>Analysis date</td><td>{{ r.analysis.analysis_date }}</td></tr>
+<tr><td>Status</td><td>{{ r.analysis.status }}</td></tr>{% if r.analysis.error_message %}<tr><td>Error</td><td>{{ r.analysis.error_message }}</td></tr>{% endif %}</table>
+<h2>Model output (actual output of the trained model)</h2><table>
+<tr><td>Model</td><td>{{ r.model_output.model_name }}</td></tr><tr><td>Threshold</td><td>{{ r.model_output.threshold }}</td></tr>
+<tr><td>Segmentation file</td><td>{{ r.model_output.segmentation_file or '-' }}</td></tr><tr><td>Format</td><td>{{ r.model_output.format }}</td></tr></table>
+<h2>Calculated from the predicted mask</h2><table>
+<tr><td>Segmented voxels</td><td>{{ r.calculated_from_mask.segmented_voxels if r.calculated_from_mask.segmented_voxels is not none else '-' }}</td></tr>
+<tr><td>Segmented volume (mm³)</td><td>{{ r.calculated_from_mask.segmented_volume_mm3 if r.calculated_from_mask.segmented_volume_mm3 is not none else '-' }}</td></tr>
+<tr><td>Slices with segmentation</td><td>{{ r.calculated_from_mask.slices_with_segmentation if r.calculated_from_mask.slices_with_segmentation is not none else '-' }}</td></tr></table>
+<p class="note">These values are arithmetic on the model mask and image spacing; they are not clinical measurements.</p>
+{% set i = r.input_image_description %}{% if i %}<h2>Input image (descriptive)</h2><table>
+<tr><td>Dimensions (x, y, z)</td><td>{{ i.dimensions_xyz|join(' x ') }}</td></tr><tr><td>Slices</td><td>{{ i.number_of_slices }}</td></tr>
+<tr><td>Spacing (mm)</td><td>{{ i.spacing_mm_xyz|join(' x ') }}</td></tr><tr><td>Intensity range</td><td>{{ i.intensity_min }} to {{ i.intensity_max }}</td></tr></table>{% endif %}
+</body></html>

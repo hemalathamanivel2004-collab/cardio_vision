@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Dashboard</h1><p>Overview of patients and AI segmentation activity.</p></div>
+  <a class="btn btn-teal" href="/analysis">Start new analysis</a></div>
+<div class="row g-3 mb-4" id="stats">
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Registered patients</div><div class="value" id="sPatients">-</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat teal"><div class="label">Analyses performed</div><div class="value" id="sTotal">-</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat green"><div class="label">Completed</div><div class="value" id="sDone">-</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat red"><div class="label">Failed</div><div class="value" id="sFail">-</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-8"><div class="panel">
+    <h2 class="panel-title">Recent analyses</h2>
+    <div class="table-wrap"><table class="table table-hover"><thead><tr><th>ID</th><th>Patient</th><th>Date</th><th>Status</th><th></th></tr></thead>
+    <tbody id="recent">{{ '' }}<tr><td colspan="5" class="empty">Loading...</td></tr></tbody></table></div>
+  </div></div>
+  <div class="col-lg-4"><div class="panel">
+    <h2 class="panel-title">Workflow</h2>
+    <ol class="ps-3 mb-3">
+      <li><a href="/patients">Add a patient</a></li><li><a href="/analysis">Upload a CT series</a></li>
+      <li>Run AI segmentation</li><li><a href="/reports">View results and report</a></li><li><a href="/history">Review history</a></li>
+    </ol>
+    <div class="disc-box small">Experimental academic project. Segmentations are model outputs, not diagnoses.</div>
+    <hr><div class="small" id="sys">Checking system status...</div>
+  </div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}
